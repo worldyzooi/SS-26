@@ -1,0 +1,49 @@
+
+{
+  "happy": [
+    {
+      "text": "May your heart be as bright as the Christmas lights.",
+      "author": "Anonymous"
+    },
+    {
+      "text": "Happiness is found in the little moments.",
+      "author": "Anonymous"
+    }
+  ],
+  "lonely": [
+    {
+      "text": "Even the longest winter eventually gives way to spring.",
+      "author": "Anonymous"
+    }
+  ],
+  "anxious": [
+    {
+      "text": "Every snowflake reminds us that something beautiful can begin anew.",
+      "author": "Anonymous"
+    }
+  ],
+  "depressed": [
+    {
+      "text": "Every snowflake reminds us that something beautiful can begin anew.",
+      "author": "Anonymous"
+    }
+  ],
+  "grief": [
+    {
+      "text": "Every snowflake reminds us that something beautiful can begin anew.",
+      "author": "Anonymous"
+    }
+  ],
+  "mad": [
+    {
+      "text": "Every snowflake reminds us that something beautiful can begin anew.",
+      "author": "Anonymous"
+    }
+  ],
+  "guilty": [
+    {
+      "text": "Every snowflake reminds us that something beautiful can begin anew.",
+      "author": "Anonymous"
+    }
+  ]
+}
