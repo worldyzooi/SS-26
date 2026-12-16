@@ -14,35 +14,35 @@ async function loadQuotes() {
 function generateQuote(mood) {
 
     if (!quotes[mood]) {
-        console.error("mood not found");
         return null;
     }
 
-    const available = quotes[mood].filter(
-        (_, index) => !repeat[mood].includes(index)
-    );
-
-    if (available.length === 0) {
+    if (repeat[mood].length === quotes[mood].length) {
         repeat[mood] = [];
     }
 
-    const remaining = quotes[mood].filter(
-        (_, index) => !repeat[mood].includes(index)
-    );
+    let index;
 
-    const quote = remaining[
-        Math.floor(Math.random() * remaining.length)
-    ];
+    while (true) {
+        index = Math.floor(Math.random() * quotes[mood].length);
 
-    const index = quotes[mood].indexOf(quote);
+        if (!repeat[mood].includes(index)) {
+            break;
+        }
+    }
 
     repeat[mood].push(index);
 
-    return quote;
+    return quotes[mood][index];
 }
 function showQuote() {
-    const quote = generateQuote('happy');
+    let mood = localStorage.getItem("selectedMood");
+    let quote = generateQuote(mood);
 
-    document.getElementById("quote").textContent = quote;
+    if (quote != null) {
+        document.getElementById("quote").textContent =
+            quote.text + " - " + quote.author;
+    }
 }
-loadQuotes();
+
+loadQuotes().then(showQuote);

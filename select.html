@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<button onclick="selectMood('happy')">Happy</button>
+<button onclick="selectMood('lonely')">Lonely</button>
+<button onclick="selectMood('anxious')">Anxious</button>
+<button onclick="selectMood('depressed')">Depressed</button>
+<button onclick="selectMood('grief')">Grief</button>
+<button onclick="selectMood('mad')">Mad</button>
+<button onclick="selectMood('guilty')">Guilty</button>
+
+<script>
+function selectMood(mood) {
+    localStorage.setItem("selectedMood", mood);
+    window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>
