@@ -37,12 +37,36 @@ function generateQuote(mood) {
 }
 function showQuote() {
     let mood = localStorage.getItem("selectedMood");
-    let quote = generateQuote(mood);
+    let date = new Date().toDateString();
+    let savedDate = localStorage.getItem(mood + "_date");
 
-    if (quote != null) {
-        document.getElementById("quote").textContent =
-            quote.text + " - " + quote.author;
+    let quote;
+
+    if (savedDate === date) {
+
+        document.getElementById("welcome").textContent = "Welcome back!";
+
+        quote = {
+            text: localStorage.getItem(mood + "_text"),
+            author: localStorage.getItem(mood + "_author")
+        };
+
+    } else {
+
+
+        quote = generateQuote(mood);
+
+        if (quote === null) {
+            return;
+        }
+
+        localStorage.setItem(mood + "_date", date);
+        localStorage.setItem(mood + "_text", quote.text);
+        localStorage.setItem(mood + "_author", quote.author);
     }
+
+    document.getElementById("quote").textContent =
+        quote.text + " - " + quote.author;
 }
 
 loadQuotes().then(showQuote);
