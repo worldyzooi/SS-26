@@ -34,6 +34,7 @@ function generateQuote(mood) {
 
     return quotes[mood][index];
 }
+
 function showQuote() {
     let mood = localStorage.getItem("selectedMood");
     let date = new Date().toDateString();
@@ -52,7 +53,6 @@ function showQuote() {
 
     } else {
 
-
         quote = generateQuote(mood);
 
         if (quote === null) {
@@ -67,6 +67,9 @@ function showQuote() {
     document.getElementById("quote").textContent =
         quote.text + " - " + quote.author;
 }
+
+
+// SNOWFALL
 const snowContainer = document.querySelector(".snow-container");
 
 function createSnowflake() {
@@ -95,4 +98,82 @@ function createSnowflake() {
 }
 
 setInterval(createSnowflake, 150);
+
+
+// SNOWBALL OPENING ANIMATION
+document.querySelectorAll(".snowball").forEach(ball => {
+
+    ball.addEventListener("click", function () {
+
+        // Prevent clicking another snowball during animation
+        if (document.querySelector(".snowball-opening")) {
+            return;
+        }
+
+        // Get the clicked snowball's position
+        const rect = ball.getBoundingClientRect();
+
+        // Hide the original snowball
+        ball.style.visibility = "hidden";
+
+        // Create an animation container
+        const opening = document.createElement("div");
+        opening.className = "snowball-opening";
+
+        opening.style.left = rect.left + "px";
+        opening.style.top = rect.top + "px";
+
+        // Put the original snowball inside it
+        const image = document.createElement("img");
+        image.src = ball.src;
+
+        opening.appendChild(image);
+        document.body.appendChild(opening);
+
+        // Move and enlarge it to the centre
+        requestAnimationFrame(() => {
+            opening.style.left = (window.innerWidth / 2 - 150) + "px";
+            opening.style.top = (window.innerHeight / 2 - 150) + "px";
+            opening.style.width = "300px";
+            opening.style.height = "300px";
+        });
+
+        // Start shaking after reaching the centre
+setTimeout(() => {
+    opening.classList.add("shaking");
+}, 700);
+
+// Crack after the shaking animation finishes
+setTimeout(() => {
+
+    opening.classList.remove("shaking");
+
+    let leftImage;
+    let rightImage;
+
+    if (ball.id === "snowball2") {
+        leftImage = "red_left.png";
+        rightImage = "red_right.png";
+    } else {
+        leftImage = "orange_left.png";
+        rightImage = "orange_right.png";
+    }
+
+    opening.innerHTML = `
+        <img src="${leftImage}" class="broken-piece broken-left">
+        <img src="${rightImage}" class="broken-piece broken-right">
+    `;
+
+    setTimeout(() => {
+        opening.remove();
+    }, 900);
+
+}, 2600);
+
+    });
+
+});
+
+
+// LOAD QUOTES
 loadQuotes().then(showQuote);
