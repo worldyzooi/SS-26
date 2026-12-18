@@ -68,5 +68,32 @@ function showQuote() {
     document.getElementById("quote").textContent =
         quote.text + " - " + quote.author;
 }
+const snowContainer = document.querySelector(".snow-container");
 
+function createSnowflake() {
+
+    const snowflake = document.createElement("div");
+
+    snowflake.classList.add("snowflake");
+
+    snowflake.innerHTML = "❄";
+
+    snowflake.style.left = Math.random() * 100 + "vw";
+
+    snowflake.style.fontSize =
+        Math.random() * 15 + 10 + "px";
+
+    snowflake.style.opacity = Math.random();
+
+    snowflake.style.animationDuration =
+        Math.random() * 5 + 5 + "s";
+
+    snowContainer.appendChild(snowflake);
+
+    setTimeout(() => {
+        snowflake.remove();
+    }, 10000);
+}
+
+setInterval(createSnowflake, 150);
 loadQuotes().then(showQuote);
