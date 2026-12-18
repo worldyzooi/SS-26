@@ -76,7 +76,7 @@ function createSnowflake() {
 
     snowflake.classList.add("snowflake");
 
-    snowflake.innerHTML = "❄";
+    snowflake.innerHTML = "⚪";
 
     snowflake.style.left = Math.random() * 100 + "vw";
 
