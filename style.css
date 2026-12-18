@@ -1,7 +1,7 @@
 * {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
 html, body {
@@ -13,7 +13,9 @@ body {
     overflow-x: hidden;
 }
 
+/* Main Christmas image */
 .hero-container {
+    position: relative;
     width: 100%;
     height: 100vh;
     overflow: hidden;
@@ -33,18 +35,44 @@ body {
     object-position: center;
 }
 
-@media screen and (max-width: 768px) {
-    .hero-container {
-        height: 100vh;
+/* Snowball */
+.snowball {
+    position: absolute;
+    width: 46px;
+    height: 46px;
+
+    top: 325px;
+    left: 1849px;
+
+    transform: translate(-50%, -50%);
+
+    cursor: pointer;
+    z-index: 10;
+
+    animation: gentleShake 2s ease-in-out infinite;
+}
+
+/* Gentle shaking animation */
+@keyframes gentleShake {
+    0%, 100% {
+        transform: translate(-50%, -50%) rotate(0deg);
     }
 
-    .hero-image {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center;
+    25% {
+        transform: translate(-50%, -50%) rotate(2deg);
+    }
+
+    75% {
+        transform: translate(-50%, -50%) rotate(-2deg);
     }
 }
+
+/* Faster shake when hovering */
+.snowball:hover {
+    animation: gentleShake 0.7s ease-in-out infinite;
+}
+
+/* Snowfall */
 .snow-container {
     position: fixed;
     top: 0;
@@ -71,5 +99,19 @@ body {
 
     100% {
         transform: translateY(110vh) translateX(40px);
+    }
+}
+
+/* Mobile */
+@media screen and (max-width: 768px) {
+    .hero-container {
+        height: 100vh;
+    }
+
+    .hero-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
     }
 }

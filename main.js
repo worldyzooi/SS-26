@@ -12,7 +12,6 @@ async function loadQuotes() {
 }
 
 function generateQuote(mood) {
-
     if (!quotes[mood]) {
         return null;
     }
