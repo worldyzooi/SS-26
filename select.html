@@ -7,13 +7,20 @@
     <style>
         body {
             margin: 0;
-            height: 100vh;
+            min-height: 100vh;
             overflow: hidden;
 
             background-image: url("ss26.png");
             background-size: cover;
-            background-position: center;
+            background-position: center center;
             background-repeat: no-repeat;
+            background-attachment: fixed;
+            @media (max-width: 768px) {
+    body {
+        background-attachment: scroll;
+        background-position: center center;
+    }
+}
         }
 
 
@@ -350,7 +357,7 @@
 
 .gift3 {
     position: fixed;
-    left: 1500px;
+    left: 1300px;
     top: 150px;
 
     width: 65px;
