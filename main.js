@@ -1,4 +1,3 @@
-
 let quotes = {};
 let repeat = {};
 
@@ -35,37 +34,67 @@ function generateQuote(mood) {
     return quotes[mood][index];
 }
 
-function showQuote() {
-    let mood = localStorage.getItem("selectedMood");
+
+// GET THE DAILY QUOTE
+function getDailyQuote(mood) {
+
+    if (!mood || !quotes[mood]) {
+        return null;
+    }
+
     let date = new Date().toDateString();
     let savedDate = localStorage.getItem(mood + "_date");
 
-    let quote;
-
     if (savedDate === date) {
-
-        document.getElementById("welcome").textContent = "Welcome back!";
-
-        quote = {
+        return {
             text: localStorage.getItem(mood + "_text"),
             author: localStorage.getItem(mood + "_author")
         };
-
-    } else {
-
-        quote = generateQuote(mood);
-
-        if (quote === null) {
-            return;
-        }
-
-        localStorage.setItem(mood + "_date", date);
-        localStorage.setItem(mood + "_text", quote.text);
-        localStorage.setItem(mood + "_author", quote.author);
     }
 
-    document.getElementById("quote").textContent =
-        quote.text + " - " + quote.author;
+    let quote = generateQuote(mood);
+
+    if (!quote) {
+        return null;
+    }
+
+    localStorage.setItem(mood + "_date", date);
+    localStorage.setItem(mood + "_text", quote.text);
+    localStorage.setItem(mood + "_author", quote.author);
+
+    return quote;
+}
+
+
+// DISPLAY QUOTE ON QUOTE PAGE
+function showQuote() {
+    const quoteElement = document.getElementById("quote");
+    const welcomeElement = document.getElementById("welcome");
+
+    if (!quoteElement || !welcomeElement) {
+        return;
+    }
+
+    let mood = localStorage.getItem("selectedMood");
+
+    if (!mood) {
+        return;
+    }
+
+    let savedDate = localStorage.getItem(mood + "_date");
+    let date = new Date().toDateString();
+
+    if (savedDate === date) {
+        welcomeElement.textContent = "Welcome back!";
+    }
+
+    let quote = getDailyQuote(mood);
+
+    if (!quote) {
+        return;
+    }
+
+    quoteElement.textContent = quote.text + " - " + quote.author;
 }
 
 
@@ -74,10 +103,13 @@ const snowContainer = document.querySelector(".snow-container");
 
 function createSnowflake() {
 
+    if (!snowContainer) {
+        return;
+    }
+
     const snowflake = document.createElement("div");
 
     snowflake.classList.add("snowflake");
-
     snowflake.innerHTML = "⚪";
 
     snowflake.style.left = Math.random() * 100 + "vw";
@@ -97,7 +129,77 @@ function createSnowflake() {
     }, 10000);
 }
 
-setInterval(createSnowflake, 150);
+if (snowContainer) {
+    setInterval(createSnowflake, 150);
+}
+
+
+// FLASHBANG + QUOTE PAPER
+
+// Preload the flashbang GIF so it appears instantly
+const flashImage = new Image();
+flashImage.src = "flash.gif";
+
+// Paper with the quote (no rolling, it just appears)
+function showQuotePaper(quote) {
+
+    const paper = document.createElement("div");
+    paper.className = "quote-paper";
+
+    const quoteText = document.createElement("p");
+    quoteText.className = "paper-quote";
+
+    const authorText = document.createElement("p");
+    authorText.className = "paper-author";
+
+    if (quote) {
+        quoteText.textContent = '"' + quote.text + '"';
+        authorText.textContent = "— " + quote.author;
+    } else {
+        quoteText.textContent = "Your Christmas surprise!";
+        authorText.textContent = "";
+    }
+
+    paper.appendChild(quoteText);
+    paper.appendChild(authorText);
+
+    document.body.appendChild(paper);
+}
+
+// The flashbang GIF: it fades in over the whole screen the instant the ball
+// breaks (hiding the background and the broken pieces). The GIF itself starts
+// white and clears to the picture, so no extra white flash is needed.
+// Then the paper fades in underneath as the GIF fades away.
+function showFlashbang(quote) {
+
+    // Skip the flash for people who prefer reduced motion
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        showQuotePaper(quote);
+        return;
+    }
+
+    const flash = document.createElement("div");
+    flash.className = "flashbang";
+
+    // A blurred copy fills the whole screen (top and bottom included),
+    // and a sharp copy on top shows the entire GIF.
+    flash.innerHTML = `
+        <img class="flash-fill" src="flash.gif" alt="">
+        <img class="flash-gif" src="flash.gif" alt="">
+    `;
+
+    document.body.appendChild(flash);
+
+    // Paper goes in underneath, then is revealed as the flashbang fades
+    setTimeout(() => {
+        showQuotePaper(quote);
+    }, 1400);
+
+    // Remove the flashbang once it has faded out
+    setTimeout(() => {
+        flash.remove();
+    }, 2100);
+}
 
 
 // SNOWBALL OPENING ANIMATION
@@ -105,70 +207,102 @@ document.querySelectorAll(".snowball").forEach(ball => {
 
     ball.addEventListener("click", function () {
 
-        // Prevent clicking another snowball during animation
+        // Prevent another snowball from opening
         if (document.querySelector(".snowball-opening")) {
             return;
         }
 
-        // Get the clicked snowball's position
+        // Get clicked ornament position
         const rect = ball.getBoundingClientRect();
 
-        // Hide the original snowball
+        // Hide selected ornament
         ball.style.visibility = "hidden";
 
-        // Create an animation container
+        // Hide all other ornaments
+        document.querySelectorAll(".snowball").forEach(otherBall => {
+            if (otherBall !== ball) {
+                otherBall.style.display = "none";
+            }
+        });
+
+        // Create opening container
         const opening = document.createElement("div");
         opening.className = "snowball-opening";
 
         opening.style.left = rect.left + "px";
         opening.style.top = rect.top + "px";
+        opening.style.width = rect.width + "px";
+        opening.style.height = rect.height + "px";
 
-        // Put the original snowball inside it
+        // Add original snowball image
         const image = document.createElement("img");
         image.src = ball.src;
 
         opening.appendChild(image);
         document.body.appendChild(opening);
 
-        // Move and enlarge it to the centre
+        // Calculate opening size
+        const size = Math.min(window.innerWidth * 0.75, 300);
+
+        // Move and enlarge to screen centre
         requestAnimationFrame(() => {
-            opening.style.left = (window.innerWidth / 2 - 150) + "px";
-            opening.style.top = (window.innerHeight / 2 - 150) + "px";
-            opening.style.width = "300px";
-            opening.style.height = "300px";
+
+            opening.style.left =
+                (window.innerWidth / 2 - size / 2) + "px";
+
+            opening.style.top =
+                (window.innerHeight / 2 - size / 2) + "px";
+
+            opening.style.width = size + "px";
+            opening.style.height = size + "px";
+
         });
 
-        // Start shaking after reaching the centre
-setTimeout(() => {
-    opening.classList.add("shaking");
-}, 700);
 
-// Crack after the shaking animation finishes
-setTimeout(() => {
+        // Start shaking
+        setTimeout(() => {
+            opening.classList.add("shaking");
+        }, 700);
 
-    opening.classList.remove("shaking");
 
-    let leftImage;
-    let rightImage;
+        // CRACK OPEN: FLASHBANG GIF COVERS THE BREAK, THEN PAPER
+        setTimeout(() => {
 
-    if (ball.id === "snowball2") {
-        leftImage = "red_left.png";
-        rightImage = "red_right.png";
-    } else {
-        leftImage = "orange_left.png";
-        rightImage = "orange_right.png";
-    }
+            opening.classList.remove("shaking");
 
-    opening.innerHTML = `
-        <img src="${leftImage}" class="broken-piece broken-left">
-        <img src="${rightImage}" class="broken-piece broken-right">
-    `;
+            let leftImage;
+            let rightImage;
 
-    setTimeout(() => {
-        opening.remove();
-    }, 900);
+            if (ball.dataset.color === "red") {
+                leftImage = "red_left.png";
+                rightImage = "red_right.png";
+            } else {
+                leftImage = "orange_left.png";
+                rightImage = "orange_right.png";
+            }
 
-}, 2600);
+            // Get the selected mood's daily quote
+            let mood = localStorage.getItem("selectedMood");
+            let quote = getDailyQuote(mood);
+
+            // Broken pieces fly apart and fade out
+            opening.innerHTML = `
+                <img src="${leftImage}"
+                     class="broken-piece broken-left">
+
+                <img src="${rightImage}"
+                     class="broken-piece broken-right">
+            `;
+
+            // The flashbang GIF appears the instant the ball breaks
+            showFlashbang(quote);
+
+            // Once the pieces have faded away, clear them
+            setTimeout(() => {
+                opening.remove();
+            }, 900);
+
+        }, 2600);
 
     });
 

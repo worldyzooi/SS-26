@@ -1,4 +1,3 @@
-
 * {
     margin: 0;
     padding: 0;
@@ -14,7 +13,7 @@ body {
     overflow-x: hidden;
 }
 
-/* Main Christmas image */
+/* MAIN CHRISTMAS IMAGE */
 .hero-container {
     position: relative;
     width: 100%;
@@ -36,34 +35,47 @@ body {
     object-position: center;
 }
 
-/* Magical loot snowballs */
+
+/* ORNAMENTS */
 .snowball {
     position: absolute;
-    width: 50px;
-    height: 50px;
     transform: translate(-50%, -50%);
     cursor: pointer;
     z-index: 10;
     animation: lootIdle 3s ease-in-out infinite;
 }
 
-/* Individual positions */
-#snowball1 {
+/* Desktop ornaments */
+.desktop-snowball {
+    display: block;
+    width: 50px;
+    height: 50px;
+}
+
+/* Mobile ornaments hidden on desktop */
+.mobile-snowball {
+    display: none;
+}
+
+
+/* DESKTOP ORNAMENT POSITIONS */
+#desktop-snowball1 {
     top: 328px;
     left: 1849px;
 }
 
-#snowball2 {
+#desktop-snowball2 {
     top: 565px;
     left: 1814px;
 }
 
-#snowball3 {
+#desktop-snowball3 {
     top: 725px;
     left: 1831px;
 }
 
-/* Floating, glowing and shaking */
+
+/* ORNAMENT IDLE ANIMATION */
 @keyframes lootIdle {
     0%, 55%, 100% {
         transform: translate(-50%, -50%) translateY(0) rotate(0deg);
@@ -102,7 +114,8 @@ body {
     }
 }
 
-/* Extra glow when hovering */
+
+/* HOVER GLOW */
 .snowball:hover {
     filter:
         drop-shadow(0 0 8px white)
@@ -110,12 +123,11 @@ body {
         drop-shadow(0 0 24px orange);
 }
 
-/* Opening animation container */
+
+/* OPENING ANIMATION CONTAINER */
 .snowball-opening {
     position: fixed;
     z-index: 20000;
-    width: 50px;
-    height: 50px;
     pointer-events: none;
 
     transition:
@@ -127,14 +139,15 @@ body {
     filter: drop-shadow(0 0 25px gold);
 }
 
-/* Original snowball inside opening container */
-.snowball-opening > img {
+/* Original snowball image */
+.snowball-opening > img:not(.broken-piece) {
     width: 100%;
     height: 100%;
     object-fit: contain;
 }
 
-/* Two shakes with a pause in between */
+
+/* TWO SHAKES WITH A PAUSE */
 .snowball-opening.shaking {
     animation: chestShake 1.8s ease-in-out forwards;
 }
@@ -192,10 +205,12 @@ body {
     }
 }
 
-/* Broken snowball pieces */
+
+/* BROKEN SNOWBALL PIECES (fly apart, then disappear) */
 .broken-piece {
     position: absolute;
-    width: 50%;
+    z-index: 2;
+    width: 100%;
     height: 100%;
     top: 0;
     object-fit: contain;
@@ -211,33 +226,167 @@ body {
     animation: breakRight 0.8s ease-out forwards;
 }
 
-/* Left half flies away */
+/* Left piece flies further left and fades out */
 @keyframes breakLeft {
     0% {
+        opacity: 1;
         transform: translateX(0) rotate(0);
+    }
+
+    60% {
         opacity: 1;
     }
 
     100% {
-        transform: translateX(-130px) rotate(-45deg);
         opacity: 0;
+        transform: translateX(-180px) rotate(-45deg);
     }
 }
 
-/* Right half flies away */
+/* Right piece flies further right and fades out */
 @keyframes breakRight {
     0% {
+        opacity: 1;
         transform: translateX(0) rotate(0);
+    }
+
+    60% {
         opacity: 1;
     }
 
     100% {
-        transform: translateX(130px) rotate(45deg);
+        opacity: 0;
+        transform: translateX(180px) rotate(45deg);
+    }
+}
+
+
+/* FLASHBANG GIF
+   Covers everything (background, snow, broken pieces) while it plays,
+   then fades out to reveal the paper. */
+.flashbang {
+    position: fixed;
+    inset: 0;
+    z-index: 30000;
+    background: #000;
+    overflow: hidden;
+    pointer-events: none;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    animation: flashLife 2s ease-out forwards;
+}
+
+/* Fades in almost instantly, stays, then fades out at the end */
+@keyframes flashLife {
+    0% {
+        opacity: 0;
+    }
+
+    5% {
+        opacity: 1;
+    }
+
+    70% {
+        opacity: 1;
+    }
+
+    100% {
         opacity: 0;
     }
 }
 
-/* Sparkle particles */
+/* Blurred copy that fills the whole screen, so nothing at the top or
+   bottom is left uncovered */
+.flash-fill {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+
+    filter: blur(18px);
+    transform: scale(1.2);
+}
+
+/* Sharp copy: the entire GIF is always visible, as large as the screen allows */
+.flash-gif {
+    position: relative;
+    display: block;
+    width: min(100vw, 640px);
+    height: min(100vh, 640px);
+    object-fit: contain;
+}
+
+
+/* QUOTE PAPER - LONG HORIZONTAL RECTANGLE (no rolling) */
+.quote-paper {
+    position: fixed;
+    z-index: 20000;
+    top: 50%;
+    left: 50%;
+
+    width: min(92vw, 640px);
+    min-height: 150px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    padding: 28px 36px;
+    text-align: center;
+
+    background: linear-gradient(
+        135deg,
+        #fff5d8,
+        #f4dfb1,
+        #fff0ce
+    );
+
+    border: 2px solid #c6a66b;
+    border-radius: 5px;
+
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+
+    transform: translate(-50%, -50%);
+    animation: paperIn 0.5s ease-out both;
+}
+
+@keyframes paperIn {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.95);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+.paper-quote {
+    color: #553b25;
+    font-family: Georgia, serif;
+
+    font-size: clamp(16px, 4.2vw, 22px);
+    line-height: 1.45;
+}
+
+.paper-author {
+    color: #8a6844;
+    font-family: Georgia, serif;
+
+    font-size: clamp(13px, 3.4vw, 15px);
+
+    margin-top: 10px;
+    font-style: italic;
+}
+
+
+/* SPARKLE PARTICLES */
 .sparkle {
     position: fixed;
     pointer-events: none;
@@ -264,7 +413,8 @@ body {
     }
 }
 
-/* Snowfall */
+
+/* SNOWFALL */
 .snow-container {
     position: fixed;
     top: 0;
@@ -294,8 +444,10 @@ body {
     }
 }
 
-/* Mobile */
+
+/* MOBILE VERSION */
 @media screen and (max-width: 768px) {
+
     .hero-container {
         height: 100vh;
     }
@@ -305,5 +457,42 @@ body {
         height: 100%;
         object-fit: cover;
         object-position: center;
+    }
+
+    /* Hide desktop ornaments */
+    .desktop-snowball {
+        display: none;
+    }
+
+    /* Show mobile ornaments */
+    .mobile-snowball {
+        display: block;
+        width: 50px;
+        height: 50px;
+    }
+
+    /* MOBILE ORNAMENT POSITIONS */
+    #mobile-snowball1 {
+        top: 195px;
+        left: 80px;
+    }
+
+    #mobile-snowball2 {
+        top: 435px;
+        left: 110px;
+    }
+
+    #mobile-snowball3 {
+        top: 630px;
+        left: 140px;
+    }
+}
+
+
+/* REDUCED MOTION: the paper just appears, no flashbang */
+@media (prefers-reduced-motion: reduce) {
+
+    .quote-paper {
+        animation-duration: 0.01s;
     }
 }
