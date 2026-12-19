@@ -180,6 +180,38 @@ function playFlashSound() {
     }
 }
 
+// EMPTY WALL FOR PHONES
+// The phone picture is all tree, so there is nowhere for the quote to go.
+// While the flashbang covers the screen, we lay an empty-wall picture over
+// it. (The desktop picture already has an empty wall, so nothing changes there.)
+const MOBILE_EMPTY_WALL = "mobile_empty.jpg";
+const phoneQuery = window.matchMedia("(max-width: 768px)");
+
+if (phoneQuery.matches) {
+    const wallPreload = new Image();
+    wallPreload.src = MOBILE_EMPTY_WALL;
+}
+
+function swapToEmptyWall() {
+
+    if (!phoneQuery.matches) {
+        return;
+    }
+
+    if (document.querySelector(".hero-empty-wall")) {
+        return;
+    }
+
+    const hero = document.querySelector(".hero-container") || document.body;
+
+    const wall = document.createElement("img");
+    wall.className = "hero-image hero-empty-wall";
+    wall.src = MOBILE_EMPTY_WALL;
+    wall.alt = "";
+
+    hero.appendChild(wall);
+}
+
 // Paper with the quote (no rolling, it just appears)
 function showQuotePaper(quote) {
 
@@ -214,6 +246,7 @@ function showFlashbang(quote) {
 
     // Skip the flash for people who prefer reduced motion
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        swapToEmptyWall();
         showQuotePaper(quote);
         return;
     }
@@ -232,6 +265,11 @@ function showFlashbang(quote) {
     `;
 
     document.body.appendChild(flash);
+
+    // Swap to the empty wall while the screen is fully covered
+    setTimeout(() => {
+        swapToEmptyWall();
+    }, 700);
 
     // Paper goes in underneath, then is revealed as the flashbang fades
     setTimeout(() => {

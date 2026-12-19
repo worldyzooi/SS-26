@@ -36,6 +36,14 @@ body {
 }
 
 
+/* EMPTY WALL (phones): swapped in behind the flashbang so the quote has room */
+.hero-empty-wall {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+}
+
+
 /* ORNAMENTS */
 .snowball {
     position: absolute;
@@ -338,7 +346,7 @@ body {
 .quote-paper {
     position: fixed;
     z-index: 20000;
-    top: 50%;
+    top: 45%;
     left: 50%;
 
     width: min(90vw, 560px);
@@ -570,35 +578,38 @@ body {
         display: none;
     }
 
-    /* Show mobile ornaments */
+    /* MOBILE PICTURE COORDINATES
+       The mobile picture is 318x700 and shown with object-fit: cover, so
+       these are the size it is actually drawn at on this screen. They
+       replace the desktop values here. */
+    :root {
+        --stage-w: max(100vw, 45.4286vh);
+        --stage-h: max(100vh, 220.1258vw);
+    }
+
+    /* Show mobile ornaments (scale with the picture: 50px on a 393px-wide phone) */
     .mobile-snowball {
         display: block;
-        width: 50px;
-        height: 50px;
+        width: max(34px, calc(var(--stage-w) * 0.1272));
+        height: max(34px, calc(var(--stage-w) * 0.1272));
     }
 
     /* MOBILE ORNAMENT POSITIONS
-       Your original pixel positions, converted to percentages of the
-       screen. Set these two numbers to the phone size (in pixels) you
-       placed the balls on, e.g. 390 x 844 for an iPhone 12 Pro. */
-    :root {
-        --mobile-ref-w: 390;
-        --mobile-ref-h: 844;
-    }
-
+       left / top are a percentage of the PICTURE (x of 318, y of 700), so
+       they stay on the same baubles on every phone. */
     #mobile-snowball1 {
-        left: calc(80 / var(--mobile-ref-w) * 100%);
-        top:  calc(195 / var(--mobile-ref-h) * 100%);
+        left: calc(50% + (0.2013 - 0.5) * var(--stage-w));   /* 20.13% , 29.86% */
+        top:  calc(50% + (0.2986 - 0.5) * var(--stage-h));
     }
 
     #mobile-snowball2 {
-        left: calc(110 / var(--mobile-ref-w) * 100%);
-        top:  calc(435 / var(--mobile-ref-h) * 100%);
+        left: calc(50% + (0.2830 - 0.5) * var(--stage-w));   /* 28.30% , 57.71% */
+        top:  calc(50% + (0.5771 - 0.5) * var(--stage-h));
     }
 
     #mobile-snowball3 {
-        left: calc(140 / var(--mobile-ref-w) * 100%);
-        top:  calc(630 / var(--mobile-ref-h) * 100%);
+        left: calc(50% + (0.3491 - 0.5) * var(--stage-w));   /* 34.91% , 80.14% */
+        top:  calc(50% + (0.8014 - 0.5) * var(--stage-h));
     }
 }
 
