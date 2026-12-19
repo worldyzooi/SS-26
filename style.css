@@ -45,11 +45,21 @@ body {
     animation: lootIdle 3s ease-in-out infinite;
 }
 
-/* Desktop ornaments */
+/* PICTURE-RELATIVE COORDINATES
+   The hero image is 1920x1080 and shown with object-fit: cover, centred.
+   --stage-w / --stage-h are the size the picture is actually drawn at on
+   this screen (it may be cropped at the edges). Anything positioned with
+   them stays glued to the same spot in the picture on every display. */
+:root {
+    --stage-w: max(100vw, 177.7778vh);
+    --stage-h: max(100vh, 56.25vw);
+}
+
+/* Desktop ornaments (scale with the picture: 50px on a 1920px-wide screen) */
 .desktop-snowball {
     display: block;
-    width: 50px;
-    height: 50px;
+    width: max(30px, calc(var(--stage-w) * 0.026042));
+    height: max(30px, calc(var(--stage-w) * 0.026042));
 }
 
 /* Mobile ornaments hidden on desktop */
@@ -58,20 +68,22 @@ body {
 }
 
 
-/* DESKTOP ORNAMENT POSITIONS */
+/* DESKTOP ORNAMENT POSITIONS
+   left / top are a percentage of the PICTURE (x of 1920, y of 1080),
+   so they follow the picture's baubles on any screen size. */
 #desktop-snowball1 {
-    top: 328px;
-    left: 1849px;
+    left: calc(50% + (0.9625 - 0.5) * var(--stage-w));      /* 96.25% , 36.02% */
+    top:  calc(50% + (0.3602 - 0.5) * var(--stage-h));
 }
 
 #desktop-snowball2 {
-    top: 565px;
-    left: 1814px;
+    left: calc(50% + (0.9443 - 0.5) * var(--stage-w));      /* 94.43% , 58.06% */
+    top:  calc(50% + (0.5806 - 0.5) * var(--stage-h));
 }
 
 #desktop-snowball3 {
-    top: 725px;
-    left: 1831px;
+    left: calc(50% + (0.9531 - 0.5) * var(--stage-w));      /* 95.31% , 72.59% */
+    top:  calc(50% + (0.7259 - 0.5) * var(--stage-h));
 }
 
 
@@ -321,14 +333,15 @@ body {
 }
 
 
-/* QUOTE PAPER - LONG HORIZONTAL RECTANGLE (no rolling) */
+/* QUOTE PAPER - a taped-up note, no rolling.
+   Phones: centred.  Desktop: sits on the empty wall to the left of the window. */
 .quote-paper {
     position: fixed;
     z-index: 20000;
     top: 50%;
     left: 50%;
 
-    width: min(92vw, 640px);
+    width: min(90vw, 560px);
     min-height: 150px;
 
     display: flex;
@@ -336,53 +349,146 @@ body {
     justify-content: center;
     align-items: center;
 
-    padding: 28px 36px;
+    padding: 32px 30px 26px;
     text-align: center;
 
     background: linear-gradient(
-        135deg,
-        #fff5d8,
-        #f4dfb1,
-        #fff0ce
+        160deg,
+        #fff9e8 0%,
+        #f8e8c4 55%,
+        #fbefd0 100%
     );
 
-    border: 2px solid #c6a66b;
-    border-radius: 5px;
+    border-radius: 4px;
 
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    /* soft shadow + a warm glow that matches the room's lights */
+    box-shadow:
+        0 18px 40px rgba(70, 35, 5, 0.35),
+        0 2px 6px rgba(70, 35, 5, 0.25),
+        0 0 70px rgba(255, 190, 90, 0.35);
 
-    transform: translate(-50%, -50%);
-    animation: paperIn 0.5s ease-out both;
+    /* thin red keyline inside the edge, like a Christmas card */
+    outline: 1px solid rgba(181, 72, 58, 0.45);
+    outline-offset: -10px;
+
+    transform: translate(-50%, -50%) rotate(-1.5deg);
+    animation: paperIn 0.6s ease-out both;
+}
+
+/* Two strips of tape holding the note to the wall */
+.quote-paper::before,
+.quote-paper::after {
+    content: "";
+    position: absolute;
+    top: -12px;
+    width: 84px;
+    height: 24px;
+
+    background: rgba(236, 207, 150, 0.85);
+
+    clip-path: polygon(
+        0 0, 100% 0, 97% 25%, 100% 50%, 97% 75%, 100% 100%,
+        0 100%, 3% 75%, 0 50%, 3% 25%
+    );
+}
+
+.quote-paper::before {
+    left: 28px;
+    transform: rotate(-6deg);
+}
+
+.quote-paper::after {
+    right: 28px;
+    transform: rotate(5deg);
 }
 
 @keyframes paperIn {
     0% {
         opacity: 0;
-        transform: translate(-50%, -50%) scale(0.95);
+        transform: translate(-50%, -47%) rotate(-3deg) scale(0.96);
     }
 
     100% {
         opacity: 1;
-        transform: translate(-50%, -50%) scale(1);
+        transform: translate(-50%, -50%) rotate(-1.5deg) scale(1);
     }
 }
 
 .paper-quote {
     color: #553b25;
-    font-family: Georgia, serif;
+    font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
 
-    font-size: clamp(16px, 4.2vw, 22px);
-    line-height: 1.45;
+    font-size: clamp(17px, 4.8vw, 21px);
+    line-height: 1.5;
+}
+
+/* Big decorative opening quote mark above the text */
+.paper-quote::before {
+    content: "\201C";
+    display: block;
+
+    height: 0.5em;
+    margin-bottom: 0.2em;
+
+    font-size: 2.6em;
+    line-height: 0.85;
+    color: rgba(181, 72, 58, 0.6);
 }
 
 .paper-author {
     color: #8a6844;
-    font-family: Georgia, serif;
+    font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
 
-    font-size: clamp(13px, 3.4vw, 15px);
-
-    margin-top: 10px;
+    font-size: clamp(13px, 3.6vw, 15px);
     font-style: italic;
+
+    margin-top: 14px;
+}
+
+/* Short rule between the quote and the author */
+.paper-author::before {
+    content: "";
+    display: block;
+
+    width: 48px;
+    height: 1px;
+    margin: 0 auto 10px;
+
+    background: rgba(138, 104, 68, 0.6);
+}
+
+/* DESKTOP: place the note in the empty part of the picture.
+   Position and size are percentages of the picture, so it stays on the
+   empty wall (left of the window) on every screen. */
+@media (min-width: 769px) {
+
+    .quote-paper {
+        --paper-w: min(calc(var(--stage-w) * 0.37), 92vw);
+
+        width: var(--paper-w);
+        min-height: calc(var(--stage-h) * 0.2);
+
+        /* centre of the note: 28.5% across, 46% down the picture
+           (never closer than 16px to the left edge of the screen) */
+        left: max(
+            calc(50vw + (0.285 - 0.5) * var(--stage-w)),
+            calc(var(--paper-w) / 2 + 16px)
+        );
+        top: calc(50vh + (0.46 - 0.5) * var(--stage-h));
+
+        padding:
+            calc(var(--stage-w) * 0.022)
+            calc(var(--stage-w) * 0.03)
+            calc(var(--stage-w) * 0.018);
+    }
+
+    .paper-quote {
+        font-size: clamp(17px, calc(var(--stage-w) * 0.0128), 30px);
+    }
+
+    .paper-author {
+        font-size: clamp(13px, calc(var(--stage-w) * 0.0085), 20px);
+    }
 }
 
 
@@ -471,20 +577,28 @@ body {
         height: 50px;
     }
 
-    /* MOBILE ORNAMENT POSITIONS */
+    /* MOBILE ORNAMENT POSITIONS
+       Your original pixel positions, converted to percentages of the
+       screen. Set these two numbers to the phone size (in pixels) you
+       placed the balls on, e.g. 390 x 844 for an iPhone 12 Pro. */
+    :root {
+        --mobile-ref-w: 390;
+        --mobile-ref-h: 844;
+    }
+
     #mobile-snowball1 {
-        top: 195px;
-        left: 80px;
+        left: calc(80 / var(--mobile-ref-w) * 100%);
+        top:  calc(195 / var(--mobile-ref-h) * 100%);
     }
 
     #mobile-snowball2 {
-        top: 435px;
-        left: 110px;
+        left: calc(110 / var(--mobile-ref-w) * 100%);
+        top:  calc(435 / var(--mobile-ref-h) * 100%);
     }
 
     #mobile-snowball3 {
-        top: 630px;
-        left: 140px;
+        left: calc(140 / var(--mobile-ref-w) * 100%);
+        top:  calc(630 / var(--mobile-ref-h) * 100%);
     }
 }
 

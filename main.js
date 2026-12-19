@@ -140,6 +140,46 @@ if (snowContainer) {
 const flashImage = new Image();
 flashImage.src = "flash.gif";
 
+// FLASHBANG SOUND
+// Put your sound file next to the other images and name it flashbang.mp3
+const FLASH_SOUND_VOLUME = 0.7;   // 0 (silent) to 1 (full volume)
+
+const flashSound = new Audio("flashbang.mp3");
+flashSound.preload = "auto";
+flashSound.volume = FLASH_SOUND_VOLUME;
+
+// Phones only allow sound that a tap has "unlocked", so we quietly start
+// and stop the sound on the tap. It can then play later, when the ball breaks.
+function unlockFlashSound() {
+    flashSound.muted = true;
+
+    const attempt = flashSound.play();
+
+    if (attempt && attempt.then) {
+        attempt
+            .then(() => {
+                flashSound.pause();
+                flashSound.currentTime = 0;
+                flashSound.muted = false;
+            })
+            .catch(() => {
+                flashSound.muted = false;
+            });
+    }
+}
+
+// Play the sound from the start (does nothing if the file is missing)
+function playFlashSound() {
+    flashSound.muted = false;
+    flashSound.currentTime = 0;
+
+    const attempt = flashSound.play();
+
+    if (attempt && attempt.catch) {
+        attempt.catch(() => {});
+    }
+}
+
 // Paper with the quote (no rolling, it just appears)
 function showQuotePaper(quote) {
 
@@ -153,7 +193,7 @@ function showQuotePaper(quote) {
     authorText.className = "paper-author";
 
     if (quote) {
-        quoteText.textContent = '"' + quote.text + '"';
+        quoteText.textContent = quote.text;
         authorText.textContent = "— " + quote.author;
     } else {
         quoteText.textContent = "Your Christmas surprise!";
@@ -177,6 +217,9 @@ function showFlashbang(quote) {
         showQuotePaper(quote);
         return;
     }
+
+    // Sound starts at the same moment as the flash
+    playFlashSound();
 
     const flash = document.createElement("div");
     flash.className = "flashbang";
@@ -211,6 +254,9 @@ document.querySelectorAll(".snowball").forEach(ball => {
         if (document.querySelector(".snowball-opening")) {
             return;
         }
+
+        // Unlock the flashbang sound while we still have the tap
+        unlockFlashSound();
 
         // Get clicked ornament position
         const rect = ball.getBoundingClientRect();
