@@ -41,6 +41,13 @@ body {
     position: absolute;
     inset: 0;
     z-index: 5;
+
+    transition: opacity 0.45s ease;
+}
+
+/* Used when the person goes back to the tree */
+.hero-empty-wall.fading {
+    opacity: 0;
 }
 
 
@@ -141,6 +148,83 @@ body {
         drop-shadow(0 0 8px white)
         drop-shadow(0 0 16px gold)
         drop-shadow(0 0 24px orange);
+}
+
+
+/* STAR (top of the tree) - opens the personal note.
+   Same wiggle and twinkle timing as the balls, but no bouncing up and down.
+   It also glows all the time (a cream-white halo with gold around it), because
+   the wall behind the star is warm and a gold-only glow would disappear into it.
+   Position and size are percentages of the PICTURE, like the balls:
+   centre at 97.08% across, 22.78% down (1864, 246 of 1920 x 1080). */
+.star {
+    display: block;
+    width: max(36px, calc(var(--stage-w) * 0.052083));
+    height: max(36px, calc(var(--stage-w) * 0.052083));
+
+    left: calc(50% + (0.9708 - 0.5) * var(--stage-w));
+    top:  calc(50% + (0.2278 - 0.5) * var(--stage-h));
+
+    animation: starIdle 3s ease-in-out infinite;
+}
+
+/* Every keyframe keeps the same three drop-shadows, so the glow can blend smoothly */
+@keyframes starIdle {
+    0%, 55%, 100% {
+        transform: translate(-50%, -50%) rotate(0deg);
+        filter:
+            drop-shadow(0 0 5px rgba(255, 248, 215, 0.85))
+            drop-shadow(0 0 14px rgba(255, 226, 140, 0.7))
+            drop-shadow(0 0 24px rgba(255, 200, 80, 0));
+    }
+
+    /* gentle breathing */
+    30% {
+        filter:
+            drop-shadow(0 0 7px rgba(255, 248, 215, 0.95))
+            drop-shadow(0 0 18px rgba(255, 226, 140, 0.85))
+            drop-shadow(0 0 26px rgba(255, 200, 80, 0.25));
+    }
+
+    60% {
+        filter:
+            drop-shadow(0 0 7px rgba(255, 248, 215, 0.95))
+            drop-shadow(0 0 18px rgba(255, 226, 140, 0.85))
+            drop-shadow(0 0 26px rgba(255, 200, 80, 0.25));
+    }
+
+    /* twinkle: wiggle + bright burst */
+    65% {
+        transform: translate(-50%, -50%) rotate(7deg);
+        filter:
+            drop-shadow(0 0 9px #fff8d8)
+            drop-shadow(0 0 24px rgba(255, 222, 120, 1))
+            drop-shadow(0 0 36px rgba(255, 196, 70, 0.8));
+    }
+
+    68% {
+        transform: translate(-50%, -50%) rotate(-7deg);
+    }
+
+    71% {
+        transform: translate(-50%, -50%) rotate(6deg);
+        filter:
+            drop-shadow(0 0 9px #fff8d8)
+            drop-shadow(0 0 24px rgba(255, 222, 120, 1))
+            drop-shadow(0 0 36px rgba(255, 196, 70, 0.8));
+    }
+
+    74% {
+        transform: translate(-50%, -50%) rotate(-5deg);
+    }
+
+    78% {
+        transform: translate(-50%, -50%) rotate(0deg);
+        filter:
+            drop-shadow(0 0 7px rgba(255, 248, 215, 0.95))
+            drop-shadow(0 0 18px rgba(255, 226, 140, 0.85))
+            drop-shadow(0 0 26px rgba(255, 200, 80, 0.25));
+    }
 }
 
 
@@ -443,6 +527,17 @@ body {
     color: rgba(181, 72, 58, 0.6);
 }
 
+/* "Welcome back" line at the top of the note */
+.paper-welcome {
+    color: #b5483a;
+    font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+
+    font-size: clamp(13px, 3.6vw, 15px);
+    font-style: italic;
+
+    margin-bottom: 12px;
+}
+
 .paper-author {
     color: #8a6844;
     font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
@@ -463,6 +558,107 @@ body {
     margin: 0 auto 10px;
 
     background: rgba(138, 104, 68, 0.6);
+}
+
+/* NOTE (opened from the star): longer text, so it reads left-aligned */
+.note-paper {
+    align-items: stretch;
+    text-align: left;
+}
+
+.note-scroll {
+    width: 100%;
+    max-height: calc(80vh - 60px);
+    overflow-y: auto;
+}
+
+.note-greeting {
+    color: #b5483a;
+    font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    font-size: clamp(18px, 5vw, 22px);
+    font-style: italic;
+    text-align: center;
+
+    margin-bottom: 14px;
+}
+
+/* little golden star above the greeting */
+.note-greeting::before {
+    content: "\2605";
+    display: block;
+
+    color: #d9962b;
+    font-size: 1.3em;
+    line-height: 1.1;
+    margin-bottom: 2px;
+}
+
+.note-text {
+    color: #553b25;
+    font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    font-size: clamp(15px, 4.2vw, 18px);
+    line-height: 1.6;
+
+    margin-bottom: 10px;
+}
+
+.note-signature {
+    color: #8a6844;
+    font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    font-size: clamp(15px, 4.2vw, 18px);
+    font-style: italic;
+    text-align: right;
+
+    margin-top: 12px;
+}
+
+/* "Back to the tree" button at the bottom of the note */
+.paper-back {
+    align-self: center;
+    margin-top: 16px;
+    padding: 9px 20px;
+
+    border: none;
+    border-radius: 999px;
+
+    background: #b5483a;
+    color: #fff8e8;
+
+    font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    font-size: clamp(14px, 3.8vw, 16px);
+
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(70, 35, 5, 0.3);
+
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.paper-back:hover {
+    background: #c9574a;
+    transform: translateY(-1px);
+}
+
+.paper-back:focus-visible {
+    outline: 2px solid #553b25;
+    outline-offset: 3px;
+}
+
+/* Paper fades away when going back to the tree */
+.quote-paper.paper-leaving {
+    animation: paperOut 0.45s ease-in forwards;
+    pointer-events: none;
+}
+
+@keyframes paperOut {
+    0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) rotate(-1.5deg) scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -47%) rotate(-3deg) scale(0.96);
+    }
 }
 
 /* DESKTOP: place the note in the empty part of the picture.
@@ -496,6 +692,27 @@ body {
 
     .paper-author {
         font-size: clamp(13px, calc(var(--stage-w) * 0.0085), 20px);
+    }
+
+    .paper-welcome {
+        font-size: clamp(13px, calc(var(--stage-w) * 0.0085), 20px);
+    }
+
+    .note-scroll {
+        max-height: calc(86vh - 90px);
+    }
+
+    .note-greeting {
+        font-size: clamp(18px, calc(var(--stage-w) * 0.0125), 28px);
+    }
+
+    .note-text,
+    .note-signature {
+        font-size: clamp(15px, calc(var(--stage-w) * 0.0098), 22px);
+    }
+
+    .paper-back {
+        font-size: clamp(14px, calc(var(--stage-w) * 0.0085), 20px);
     }
 }
 
@@ -611,13 +828,28 @@ body {
         left: calc(50% + (0.3491 - 0.5) * var(--stage-w));   /* 34.91% , 80.14% */
         top:  calc(50% + (0.8014 - 0.5) * var(--stage-h));
     }
+
+    /* Star on phones: sits on the star in the mobile picture
+       (centre 11.79% across, 11.86% down of 318 x 700) */
+    .star {
+        width: max(36px, calc(var(--stage-w) * 0.2570));
+        height: max(36px, calc(var(--stage-w) * 0.2570));
+
+        left: calc(50% + (0.1179 - 0.5) * var(--stage-w));
+        top:  calc(50% + (0.1186 - 0.5) * var(--stage-h));
+    }
 }
 
 
 /* REDUCED MOTION: the paper just appears, no flashbang */
 @media (prefers-reduced-motion: reduce) {
 
-    .quote-paper {
+    .quote-paper,
+    .quote-paper.paper-leaving {
         animation-duration: 0.01s;
+    }
+
+    .hero-empty-wall {
+        transition-duration: 0.01s;
     }
 }

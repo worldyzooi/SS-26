@@ -66,6 +66,32 @@ function getDailyQuote(mood) {
 }
 
 
+// WELCOME BACK MESSAGE
+// Call this BEFORE getDailyQuote(), because getDailyQuote() saves today's
+// date for the mood. If a date is already saved, they've been here in this mood.
+function getWelcomeMessage(mood) {
+
+    if (!mood) {
+        return "";
+    }
+
+    const savedDate = localStorage.getItem(mood + "_date");
+
+    // Never opened a quote in this mood before
+    if (!savedDate) {
+        return "";
+    }
+
+    // Already opened one in this mood today
+    if (savedDate === new Date().toDateString()) {
+        return "Welcome back! Here's today's quote again.";
+    }
+
+    // Came back on a different day feeling the same way
+    return "Welcome back! Feeling this way again?";
+}
+
+
 // DISPLAY QUOTE ON QUOTE PAGE
 function showQuote() {
     const quoteElement = document.getElementById("quote");
@@ -136,9 +162,30 @@ if (snowContainer) {
 
 // FLASHBANG + QUOTE PAPER
 
-// Preload the flashbang GIF so it appears instantly
-const flashImage = new Image();
-flashImage.src = "flash.gif";
+// FLASHBANG GIF
+// The GIF plays once and then holds on its last frame. Browsers remember that
+// the file already finished, so showing the same file a second time (for
+// example after coming back from the star's note) would only show that last
+// frame. To avoid it, we keep the file in memory and give the flashbang a
+// brand-new address every time, so the GIF always starts from its first frame.
+let flashGifBlob = null;
+
+fetch("flash.gif")
+    .then(response => response.blob())
+    .then(blob => {
+        flashGifBlob = blob;
+    })
+    .catch(() => {});
+
+function makeFlashGifUrl() {
+
+    if (flashGifBlob) {
+        return { url: URL.createObjectURL(flashGifBlob), isBlob: true };
+    }
+
+    // Fallback if the file hasn't loaded yet: a unique address forces a fresh copy
+    return { url: "flash.gif?t=" + Date.now(), isBlob: false };
+}
 
 // FLASHBANG SOUND
 // Put your sound file next to the other images and name it flashbang.mp3
@@ -213,10 +260,18 @@ function swapToEmptyWall() {
 }
 
 // Paper with the quote (no rolling, it just appears)
-function showQuotePaper(quote) {
+function showQuotePaper(quote, welcomeMessage) {
 
     const paper = document.createElement("div");
     paper.className = "quote-paper";
+
+    // Small "welcome back" line at the top (only for returning moods)
+    if (welcomeMessage) {
+        const welcomeText = document.createElement("p");
+        welcomeText.className = "paper-welcome";
+        welcomeText.textContent = welcomeMessage;
+        paper.appendChild(welcomeText);
+    }
 
     const quoteText = document.createElement("p");
     quoteText.className = "paper-quote";
@@ -238,16 +293,127 @@ function showQuotePaper(quote) {
     document.body.appendChild(paper);
 }
 
+// THE NOTE BEHIND THE STAR
+// >>> Replace this text with your own words. <<<
+// "paragraphs" can have as many paragraphs as you like.
+const STAR_NOTE = {
+    greeting: "Dear you,",
+    paragraphs: [
+        "I wanted to leave a little note, because some things are easier to say on a small piece of paper than out loud.",
+        "Every time I think of you, I think of someone who makes a room feel lighter just by being in it. You notice the things other people miss, you work harder than you let on, and you have a way of making the people around you feel seen.",
+        "I hope this season gives you rest, good food and plenty of reasons to smile. Thank you for being exactly who you are."
+    ],
+    signature: "— Your Secret Santa"
+};
+
+// GO BACK TO THE TREE (from the note)
+// The paper fades away, the phone's tree picture comes back, and the balls
+// return so the person can still choose one. The star has been opened, so it stays gone.
+function backToTree(paper) {
+
+    if (paper.classList.contains("paper-leaving")) {
+        return;
+    }
+
+    paper.classList.add("paper-leaving");
+
+    // Phones: fade the empty wall away to show the tree again
+    const wall = document.querySelector(".hero-empty-wall");
+
+    if (wall) {
+        wall.classList.add("fading");
+    }
+
+    setTimeout(() => {
+        paper.remove();
+
+        if (wall) {
+            wall.remove();
+        }
+
+        bringBackBalls();
+    }, 450);
+}
+
+function bringBackBalls() {
+
+    document.querySelectorAll(".snowball").forEach(ornament => {
+
+        // The star was opened already, so it doesn't come back
+        if (ornament.id === "star") {
+            return;
+        }
+
+        // Fade the ball back in
+        ornament.style.display = "";
+        ornament.style.opacity = "0";
+        ornament.style.transition = "opacity 0.6s ease";
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                ornament.style.opacity = "1";
+            });
+        });
+
+        // Hand control back to the stylesheet afterwards
+        setTimeout(() => {
+            ornament.style.opacity = "";
+            ornament.style.transition = "";
+        }, 800);
+    });
+}
+
+// Paper with the personal note (same style as the quote paper, left-aligned),
+// with a "Back to the tree" button at the bottom
+function showNotePaper(note) {
+
+    const paper = document.createElement("div");
+    paper.className = "quote-paper note-paper";
+
+    // Inner box scrolls if the note is very long, so the tape stays in place
+    const scroll = document.createElement("div");
+    scroll.className = "note-scroll";
+
+    const greeting = document.createElement("p");
+    greeting.className = "note-greeting";
+    greeting.textContent = note.greeting;
+    scroll.appendChild(greeting);
+
+    note.paragraphs.forEach(text => {
+        const paragraph = document.createElement("p");
+        paragraph.className = "note-text";
+        paragraph.textContent = text;
+        scroll.appendChild(paragraph);
+    });
+
+    const signature = document.createElement("p");
+    signature.className = "note-signature";
+    signature.textContent = note.signature;
+    scroll.appendChild(signature);
+
+    paper.appendChild(scroll);
+
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "paper-back";
+    back.textContent = "← Back to the tree";
+    back.addEventListener("click", () => backToTree(paper));
+    paper.appendChild(back);
+
+    document.body.appendChild(paper);
+}
+
 // The flashbang GIF: it fades in over the whole screen the instant the ball
 // breaks (hiding the background and the broken pieces). The GIF itself starts
 // white and clears to the picture, so no extra white flash is needed.
 // Then the paper fades in underneath as the GIF fades away.
-function showFlashbang(quote) {
+// showPaper is a function that puts the right paper on screen (a quote or a note).
+function showFlashbang(showPaper) {
 
     // Skip the flash for people who prefer reduced motion
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         swapToEmptyWall();
-        showQuotePaper(quote);
+        showPaper();
         return;
     }
 
@@ -257,11 +423,14 @@ function showFlashbang(quote) {
     const flash = document.createElement("div");
     flash.className = "flashbang";
 
+    // A fresh address, so the GIF starts from its first frame every time
+    const gif = makeFlashGifUrl();
+
     // A blurred copy fills the whole screen (top and bottom included),
     // and a sharp copy on top shows the entire GIF.
     flash.innerHTML = `
-        <img class="flash-fill" src="flash.gif" alt="">
-        <img class="flash-gif" src="flash.gif" alt="">
+        <img class="flash-fill" src="${gif.url}" alt="">
+        <img class="flash-gif" src="${gif.url}" alt="">
     `;
 
     document.body.appendChild(flash);
@@ -273,17 +442,52 @@ function showFlashbang(quote) {
 
     // Paper goes in underneath, then is revealed as the flashbang fades
     setTimeout(() => {
-        showQuotePaper(quote);
+        showPaper();
     }, 1400);
 
     // Remove the flashbang once it has faded out
     setTimeout(() => {
         flash.remove();
+
+        if (gif.isBlob) {
+            URL.revokeObjectURL(gif.url);
+        }
     }, 2100);
 }
 
 
-// SNOWBALL OPENING ANIMATION
+// THE STAR (top of the tree)
+// Added here so no HTML change is needed. It shares the "snowball" class, so
+// it opens with the same animation as the balls (the CSS gives it its own
+// idle animation without the bounce). If you ever add <img id="star"> to the
+// HTML yourself, this is skipped.
+function createStar() {
+
+    const hero = document.querySelector(".hero-container");
+
+    if (!hero || document.getElementById("star")) {
+        return;
+    }
+
+    const star = document.createElement("img");
+    star.id = "star";
+    star.className = "snowball star";
+    star.src = "star.png";
+    star.alt = "A note for you";
+
+    hero.appendChild(star);
+
+    // Preload the two broken halves so the crack never waits for them
+    ["star_left.png", "star_right.png"].forEach(src => {
+        const piece = new Image();
+        piece.src = src;
+    });
+}
+
+createStar();
+
+
+// ORNAMENT OPENING ANIMATION (the balls and the star)
 document.querySelectorAll(".snowball").forEach(ball => {
 
     ball.addEventListener("click", function () {
@@ -325,8 +529,12 @@ document.querySelectorAll(".snowball").forEach(ball => {
         opening.appendChild(image);
         document.body.appendChild(opening);
 
-        // Calculate opening size
-        const size = Math.min(window.innerWidth * 0.75, 300);
+        // Calculate opening size (the star's picture is smaller, so it grows less)
+        const isStar = ball.id === "star";
+
+        const size = isStar
+            ? Math.min(window.innerWidth * 0.55, 220)
+            : Math.min(window.innerWidth * 0.75, 300);
 
         // Move and enlarge to screen centre
         requestAnimationFrame(() => {
@@ -356,18 +564,35 @@ document.querySelectorAll(".snowball").forEach(ball => {
 
             let leftImage;
             let rightImage;
+            let revealPaper;
 
-            if (ball.dataset.color === "red") {
-                leftImage = "red_left.png";
-                rightImage = "red_right.png";
+            if (isStar) {
+
+                // The star opens the personal note (it doesn't use up a quote)
+                leftImage = "star_left.png";
+                rightImage = "star_right.png";
+
+                revealPaper = () => showNotePaper(STAR_NOTE);
+
             } else {
-                leftImage = "orange_left.png";
-                rightImage = "orange_right.png";
-            }
 
-            // Get the selected mood's daily quote
-            let mood = localStorage.getItem("selectedMood");
-            let quote = getDailyQuote(mood);
+                if (ball.dataset.color === "red") {
+                    leftImage = "red_left.png";
+                    rightImage = "red_right.png";
+                } else {
+                    leftImage = "orange_left.png";
+                    rightImage = "orange_right.png";
+                }
+
+                // Get the selected mood's daily quote
+                let mood = localStorage.getItem("selectedMood");
+
+                // Must come BEFORE getDailyQuote(), which saves today's date
+                let welcomeMessage = getWelcomeMessage(mood);
+                let quote = getDailyQuote(mood);
+
+                revealPaper = () => showQuotePaper(quote, welcomeMessage);
+            }
 
             // Broken pieces fly apart and fade out
             opening.innerHTML = `
@@ -378,8 +603,8 @@ document.querySelectorAll(".snowball").forEach(ball => {
                      class="broken-piece broken-right">
             `;
 
-            // The flashbang GIF appears the instant the ball breaks
-            showFlashbang(quote);
+            // The flashbang GIF appears the instant it breaks
+            showFlashbang(revealPaper);
 
             // Once the pieces have faded away, clear them
             setTimeout(() => {
