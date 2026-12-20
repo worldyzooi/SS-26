@@ -1,37 +1,117 @@
 let quotes = {};
 let repeat = {};
 
+// CHRISTMAS QUOTES
+// Christmas quotes can only appear from 25 December to 1 January (both included).
+// On those days, this is the chance (0 to 1) that the day's quote is a Christmas one.
+// 0.5 means about half the time. Outside those days only "normal" quotes are used.
+const CHRISTMAS_CHANCE = 0.5;
+
+// AUTHOR
+// Quotes without an author get this name on the paper. Change it here if you like.
+const DEFAULT_AUTHOR = "Anonymous";
+
+// Today's date.
+// For testing, add ?date=2026-12-26 to the end of the web address to pretend it is that day.
+function getToday() {
+
+    const param = new URLSearchParams(window.location.search).get("date");
+
+    if (param) {
+        const fake = new Date(param + "T12:00:00");
+
+        if (!isNaN(fake)) {
+            return fake;
+        }
+    }
+
+    return new Date();
+}
+
+// True from 25 December to 1 January
+function isChristmasSeason() {
+
+    const today = getToday();
+    const month = today.getMonth();   // 0 = January, 11 = December
+    const day = today.getDate();
+
+    return (month === 11 && day >= 25) || (month === 0 && day === 1);
+}
+
 async function loadQuotes() {
     const response = await fetch("./quotes.json");
     quotes = await response.json();
+}
 
-    for (const mood in quotes) {
-        repeat[mood] = [];
+// The quotes for a mood and category ("normal" or "christmas").
+// Also understands the older layout where a mood is just a plain list.
+function getPool(mood, category) {
+
+    const entry = quotes[mood];
+
+    if (!entry) {
+        return [];
     }
+
+    if (Array.isArray(entry)) {
+        return category === "normal" ? entry : [];
+    }
+
+    return Array.isArray(entry[category]) ? entry[category] : [];
+}
+
+// A quote can be plain text, or an object with text and author
+function toQuote(item) {
+
+    if (typeof item === "string") {
+        return { text: item, author: DEFAULT_AUTHOR };
+    }
+
+    return { text: item.text, author: item.author || DEFAULT_AUTHOR };
 }
 
 function generateQuote(mood) {
+
     if (!quotes[mood]) {
         return null;
     }
 
-    if (repeat[mood].length === quotes[mood].length) {
-        repeat[mood] = [];
+    // Normal quotes are always allowed. Christmas quotes only during the
+    // Christmas season, and then only some of the time.
+    const normalAvailable = getPool(mood, "normal").length > 0;
+    const christmasAvailable =
+        isChristmasSeason() && getPool(mood, "christmas").length > 0;
+
+    let category;
+
+    if (normalAvailable && christmasAvailable) {
+        category = Math.random() < CHRISTMAS_CHANCE ? "christmas" : "normal";
+    } else if (christmasAvailable) {
+        category = "christmas";
+    } else if (normalAvailable) {
+        category = "normal";
+    } else {
+        return null;
+    }
+
+    const pool = getPool(mood, category);
+
+    // Don't repeat a quote until the whole list has been used
+    const key = mood + ":" + category;
+
+    if (!repeat[key] || repeat[key].length >= pool.length) {
+        repeat[key] = [];
     }
 
     let index;
 
-    while (true) {
-        index = Math.floor(Math.random() * quotes[mood].length);
+    do {
+        index = Math.floor(Math.random() * pool.length);
+    } while (repeat[key].includes(index));
 
-        if (!repeat[mood].includes(index)) {
-            break;
-        }
-    }
+    repeat[key].push(index);
 
-    repeat[mood].push(index);
-
-    return quotes[mood][index];
+    return toQuote(pool[index]);
 }
 
 
@@ -42,13 +122,15 @@ function getDailyQuote(mood) {
         return null;
     }
 
-    let date = new Date().toDateString();
+    let date = getToday().toDateString();
     let savedDate = localStorage.getItem(mood + "_date");
+    let savedText = localStorage.getItem(mood + "_text");
 
-    if (savedDate === date) {
+    // Same mood, same day: show the same quote again
+    if (savedDate === date && savedText) {
         return {
-            text: localStorage.getItem(mood + "_text"),
-            author: localStorage.getItem(mood + "_author")
+            text: savedText,
+            author: localStorage.getItem(mood + "_author") || DEFAULT_AUTHOR
         };
     }
 
@@ -83,7 +165,7 @@ function getWelcomeMessage(mood) {
     }
 
     // Already opened one in this mood today
-    if (savedDate === new Date().toDateString()) {
+    if (savedDate === getToday().toDateString()) {
         return "Welcome back! Here's today's quote again.";
     }
 
@@ -108,7 +190,7 @@ function showQuote() {
     }
 
     let savedDate = localStorage.getItem(mood + "_date");
-    let date = new Date().toDateString();
+    let date = getToday().toDateString();
 
     if (savedDate === date) {
         welcomeElement.textContent = "Welcome back!";
@@ -120,7 +202,9 @@ function showQuote() {
         return;
     }
 
-    quoteElement.textContent = quote.text + " - " + quote.author;
+    quoteElement.textContent = quote.author
+        ? quote.text + " - " + quote.author
+        : quote.text;
 }
 
 
@@ -281,14 +365,18 @@ function showQuotePaper(quote, welcomeMessage) {
 
     if (quote) {
         quoteText.textContent = quote.text;
-        authorText.textContent = "— " + quote.author;
+        authorText.textContent = quote.author ? "— " + quote.author : "";
     } else {
         quoteText.textContent = "Your Christmas surprise!";
         authorText.textContent = "";
     }
 
     paper.appendChild(quoteText);
-    paper.appendChild(authorText);
+
+    // Only add the author line when there is one
+    if (authorText.textContent) {
+        paper.appendChild(authorText);
+    }
 
     document.body.appendChild(paper);
 }
