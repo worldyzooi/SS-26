@@ -1,5 +1,25 @@
+const REPEAT_STORAGE_KEY = "repeatHistory";
+
+function loadRepeatHistory() {
+    try {
+        const raw = localStorage.getItem(REPEAT_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+        return {};
+    }
+}
+
+function saveRepeatHistory(history) {
+    try {
+        localStorage.setItem(REPEAT_STORAGE_KEY, JSON.stringify(history));
+    } catch {
+        // Ignore storage quota or private-browsing errors
+    }
+}
+
 let quotes = {};
-let repeat = {};
+let repeat = loadRepeatHistory();
 
 // CHRISTMAS QUOTES
 // Christmas quotes can only appear from 25 December to 1 January (both included).
@@ -98,8 +118,13 @@ function generateQuote(mood) {
 
     // Don't repeat a quote until the whole list has been used
     const key = mood + ":" + category;
+    const existing = Array.isArray(repeat[key]) ? repeat[key] : [];
 
-    if (!repeat[key] || repeat[key].length >= pool.length) {
+    repeat[key] = existing.filter(
+        i => Number.isInteger(i) && i >= 0 && i < pool.length
+    );
+
+    if (repeat[key].length >= pool.length) {
         repeat[key] = [];
     }
 
@@ -110,6 +135,7 @@ function generateQuote(mood) {
     } while (repeat[key].includes(index));
 
     repeat[key].push(index);
+    saveRepeatHistory(repeat);
 
     return toQuote(pool[index]);
 }
@@ -385,11 +411,12 @@ function showQuotePaper(quote, welcomeMessage) {
 // >>> Replace this text with your own words. <<<
 // "paragraphs" can have as many paragraphs as you like.
 const STAR_NOTE = {
-    greeting: "Dear you,",
+    greeting: "Whoever must read this,",
     paragraphs: [
-        "I wanted to leave a little note, because some things are easier to say on a small piece of paper than out loud.",
-        "Every time I think of you, I think of someone who makes a room feel lighter just by being in it. You notice the things other people miss, you work harder than you let on, and you have a way of making the people around you feel seen.",
-        "I hope this season gives you rest, good food and plenty of reasons to smile. Thank you for being exactly who you are."
+        "It has been a great year with many ups and downs, but the fact that we are here right now must mean that the good moments gave us enough reasons to keep going.",
+        "Granted, I do not know much about you, but what I'm sure of is that with the years that go by, we will continue to learn more about each other and nurture this novelty.",
+        "May we continue to live, to learn, to love, and to find beauty in all that is yet to come.",
+        "A very Merry Christmas and a Happy New Year to you!"
     ],
     signature: "— Your Secret Santa"
 };
