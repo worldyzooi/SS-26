@@ -173,6 +173,66 @@
             scale: 1.08;
         }
 
+/* MOBILE MOOD BUTTON LAYOUT */
+@media screen and (max-width: 768px) {
+
+    .mood-container {
+        width: 100vw;
+        height: 380px;
+        left: 50%;
+        top: 70%;
+    }
+
+    .mood-title {
+        width: 250px;
+        max-width: 70vw;
+        font-size: 17px;
+        padding: 20px 5px;
+        box-sizing: border-box;
+    }
+
+    .mood-options button {
+        width: 90px;
+        padding: 12px 3px;
+        font-size: 13px;
+    }
+
+    /* TOP */
+    .mood-container.open .mood-options button:nth-child(1) {
+        transform: translate(-50%, -50%) translate(0px, -180px) scale(1);
+    }
+
+    /* UPPER RIGHT */
+    .mood-container.open .mood-options button:nth-child(2) {
+        transform: translate(-50%, -50%) translate(125px, -110px) scale(1);
+    }
+
+    /* LOWER RIGHT */
+    .mood-container.open .mood-options button:nth-child(3) {
+        transform: translate(-50%, -50%) translate(125px, 80px) scale(1);
+    }
+
+    /* BOTTOM RIGHT */
+    .mood-container.open .mood-options button:nth-child(4) {
+        transform: translate(-50%, -50%) translate(65px, 175px) scale(1);
+    }
+
+    /* BOTTOM LEFT */
+    .mood-container.open .mood-options button:nth-child(5) {
+        transform: translate(-50%, -50%) translate(-65px, 175px) scale(1);
+    }
+
+    /* LOWER LEFT */
+    .mood-container.open .mood-options button:nth-child(6) {
+        transform: translate(-50%, -50%) translate(-125px, 80px) scale(1);
+    }
+
+    /* UPPER LEFT */
+    .mood-container.open .mood-options button:nth-child(7) {
+        transform: translate(-50%, -50%) translate(-125px, -110px) scale(1);
+    }
+}
+
     </style>
 </head>
 <style>
